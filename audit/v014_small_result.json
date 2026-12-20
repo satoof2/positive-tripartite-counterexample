@@ -1,0 +1,78 @@
+{
+  "cycles": {
+    "families": 3,
+    "cycles_per_family": 6,
+    "cycle_length": 12,
+    "edge_multiplicity": {
+      "2": 108
+    },
+    "intersections": {
+      "2": 108
+    },
+    "minimum_feasible_mixed_sum": 12
+  },
+  "margin_components": 2304,
+  "nonuniform_witnesses": [
+    36,
+    24
+  ],
+  "original_layers": [
+    0,
+    11
+  ],
+  "auxiliary_layers": [
+    12,
+    35
+  ],
+  "colors": [
+    12,
+    12,
+    12
+  ],
+  "face_counts": [
+    36,
+    36
+  ],
+  "edges": 108,
+  "cells": 20736,
+  "endpoint_totals": [
+    1452,
+    1452
+  ],
+  "margin_minima_IJ_IK_JK": [
+    1,
+    1,
+    1
+  ],
+  "weights": [
+    1488,
+    3168,
+    13440,
+    2160,
+    480
+  ],
+  "residual_loads": [
+    15264,
+    4968,
+    504
+  ],
+  "mutation": {
+    "edge": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "cell": [
+      0,
+      12,
+      12
+    ],
+    "expected": 0,
+    "observed": 2
+  }
+}

@@ -4,7 +4,11 @@
 
 ラテン方格では、途中で一つのセルにだけ `-1` を許すと、基本移動で任意の二つの方格を結べる。Cameron は、完全3部グラフの全辺を共通の正整数回だけ覆う三角形分解にも議論を拡張した。
 
-この論文は、全辺の多重度が正でも、それらが全辺で同じとは限らない場合には連結性が失われ得ることを示す。共通の二次周辺和がすべて正の二つの非負整数表（96 × 96 × 144）を構成し、任意の基本移動列が総赤字2以上の中間表を通ることを証明する。等部の 288 × 288 × 288 でも反例が得られる。有限反例の主定理は Lean 4 で形式検証した。
+辺ごとに多重度を変えると、すべての辺多重度が正でも単一欠陥による連結性は失われ得る。**24 × 24 × 36** の二つの非負整数表を構成し、同じ正の二次周辺和を保って両者を結ぶどの基本移動列にも、総赤字が2以上になる中間表があることを示した。
+
+周期6のトーラスで、反転した面が初めて32枚以上になる時点を考える。反転面は32〜39枚で、三方向の閉路を使うと境界長は12以上となる。一方、境界長は総赤字の10倍以下である。この長方形の反例と一般命題の否定を Lean 4 で検証した。
+
+論文第4節では任意の正整数倍の端点にも同じ下界を示し、18倍の場合に適用して **72 × 72 × 72** の反例を導く。倍率の拡張と等部の系は紙上の証明である。寸法の最小性や最適な最大赤字がちょうど2であることは主張しない。
 
 ## PDF の生成
 
@@ -15,25 +19,54 @@ cd paper-tripartite
 tectonic main.tex
 ```
 
-## 主定理の再現
+## Lean での再現
 
-以下をリポジトリ直下から実行する。Lean のバージョンはリポジトリの [lean-toolchain](lean/lean-toolchain) で 4.19.0 に固定されている。既存の経路・総赤字の定義、トーラスの境界下界、残差係数の上界の順に読み込む。
+リポジトリ直下から実行する。[Lean 4.19.0](lean/lean-toolchain) を使用し、外部パッケージは不要。新旧のグラフ定理は同じ定義を使うため、先に旧版をビルドする。旧版の全144層を検査する V014Load は時間がかかる。
 
 ```sh
 cd lean
-lake build Connectivity
-for module in V015Spec V014Counterexample V014Boundary V014Load V014Tripartite
+lake build Connectivity || exit 1
+for module in V015Spec V014Counterexample V014Boundary V014Load V014Tripartite \
+  V014SmallDefs V014SmallCounterexample V014SmallCycles V014SmallBoundary \
+  V014SmallResidual V014SmallMask V014SmallLoad V014SmallTripartite V014SmallAudit
 do
   lake env lean -j1 -o ".lake/build/lib/lean/$module.olean" "$module.lean" || exit 1
 done
 lake env lean --stdin <<'LEAN'
+import V014SmallAudit
+#check MinusOne.V014.Torus6.counterexample_at_6
+#check MinusOne.Tripartite.positive_nonuniform_counterexample_small
+#print axioms MinusOne.Tripartite.not_always_singleDefectConnected_small
+LEAN
+```
+
+[表の主定理](lean/V014SmallLoad.lean)には証明書の仮定がない。[グラフの主定理](lean/V014SmallTripartite.lean)は `Edge 24 24 36` 上の正かつ非一様な多重度で単一欠陥連結性が成立しない例を与える。[監査ファイル](lean/V014SmallAudit.lean)のコンパイル時に新旧各5定理の型と使用公理を表示する。使用公理は `propext`、`Classical.choice`、`Quot.sound` のみ。
+
+## 独立した数値検算
+
+NumPy のある Python 3 で、リポジトリ直下から実行する。両方の `cmp` が出力なしで終了すれば保存結果と一致する。
+
+```sh
+d=$(mktemp -d)
+for m in small independent; do
+  python3 "audit/v014_$m.py" > "$d/$m.json" || exit 1
+  cmp "$d/$m.json" "audit/v014_${m}_result.json" || exit 1
+done
+```
+
+[小型版の検算器](audit/v014_small.py)は Lean の出力を使わず、各色12点、各側36面、108辺を再構成する。[検算結果](audit/v014_small_result.json)では各端点の総数は1,452、周辺成分2,304個が一致し、三方向の最小値は各1。多重度36と24の辺がある。全20,736セルで重みは0〜4、重み0で残差係数は消え、係数の絶対値和の最大は2。各辺は二族に現れ、異族の閉路対はそれぞれ二面で交わる。全経路に対する下界は本文と Lean で証明した。
+
+## 周期12の旧版
+
+[旧 README](https://github.com/satoof2/positive-tripartite-counterexample/blob/c32b2491aec43eb66958f78006f755b7d434e17f/README.md)・[旧原稿](https://github.com/satoof2/positive-tripartite-counterexample/blob/c32b2491aec43eb66958f78006f755b7d434e17f/paper-tripartite/main.tex)・[旧 PDF](https://github.com/satoof2/positive-tripartite-counterexample/blob/c32b2491aec43eb66958f78006f755b7d434e17f/paper-tripartite/main.pdf)
+
+旧版は 96 × 96 × 144 の反例と等部 288³ の系を扱う。旧版だけを再現するには、上の Lean のモジュール列を V014Tripartite までに絞り、次を lean/ で実行する。[旧検算器](audit/v014_independent.py)の[保存結果](audit/v014_independent_result.json)では各端点の総数は23,088である。
+
+```sh
+lake env lean --stdin <<'LEAN'
 import V014Tripartite
-#check MinusOne.Tripartite.positive_nonuniform_counterexample
+#check MinusOne.V014.Torus12.counterexample_at_12
 #print axioms MinusOne.Tripartite.positive_nonuniform_counterexample
 #print axioms MinusOne.Tripartite.not_always_singleDefectConnected
 LEAN
 ```
-
-両定理の使用公理は `[propext, Classical.choice, Quot.sound]`。形式定理の対象は定理1の有限反例で、第4節の $K_{288,288,288}$ への系は本文の拡大・射影によって導く。[グラフ上の定理](lean/V014Tripartite.lean)・[元の検証記録](https://github.com/satoof2/minus-one-connectivity/blob/a62e571/notes/tickets/V-014-counterexample-lean.md)
-
-数値の照合には NumPy を用いた[独立実装](audit/v014_independent.py)がある。リポジトリ直下で `python3 audit/v014_independent.py` を実行すると、二つの端点の総数が各23,088、三方向の周辺成分の最小値が各1であることなどを確認できる。全経路に対する下界は本文第3・4節および Lean の証明が与える。[照合値](audit/v014_independent_result.json)
