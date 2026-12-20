@@ -290,21 +290,25 @@ Single-defect connectivity means that all nonnegative assignments lie
 in the same connected component. Whether every signed assignment can
 reach a nonnegative one is a separate question.
 
-Taking $G=K_{n,n,n}$ fixes the underlying graph, the exchanges and the
-deficit constraint. Only the multiplicity condition varies.
+The first three rows compare multiplicities on the same graph.
+The last row records a related open problem.
 \begin{center}\small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-Objects & Edge multiplicities & Single-defect connectivity\\
+Objects & Graph & Edge multiplicities & Single-defect connectivity\\
 \midrule
-Latin squares & All one & Yes (Jacobson--Matthews)\\
-Designs of type $(1,1,1)$ & All equal to $\lambda\ge1$ & Yes (Cameron)\\
-Three-way tables & All positive & Can fail ($n=72$, Corollary~1)\\
+Latin squares & $K_{n,n,n}$ & All one & Yes (Jacobson--Matthews)\\
+Type $(1,1,1)$ designs & $K_{n,n,n}$ & Common $\lambda\ge1$ & Yes (Cameron)\\
+Three-way tables & $K_{n,n,n}$ & All positive & Can fail ($n=72$, Corollary~1)\\
+\midrule
+Steiner triple systems & $K_v$ & All one & Open (Cameron, BCC18.9 \cite{bcc})\\
 \bottomrule
 \end{tabular}
 \end{center}
-Thus positivity alone cannot replace uniformity, even when all three
-parts have the same size.
+Dropping uniformity in the third row can destroy connectivity.
+Cameron's conjecture concerns a chain on unordered triples of a single
+vertex set with every pair covered once. Our tripartite counterexample
+leaves that conjecture open.
 
 \newpage
 \section{Constructing the endpoints}
