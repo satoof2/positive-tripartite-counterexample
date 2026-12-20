@@ -11,7 +11,7 @@
 }
 \usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
 \usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
-\hypersetup{pdftitle={三次元分割表のサンプリングに負のセルは一つで足りるか：三角形分解で見る単一欠陥連結性の限界},pdflang={ja}}
+\hypersetup{pdftitle={三角形分解の単一欠陥連結性：ラテン方陣から正の二次周辺和をもつ三次元分割表の反例へ},pdflang={ja}}
 \renewcommand{\refname}{参考文献}
 \renewcommand{\figurename}{図}
 \renewcommand{\tablename}{表}
@@ -26,26 +26,26 @@
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \begin{document}
 \begin{center}
-{\Large\bfseries 三次元分割表のサンプリングに負のセルは一つで足りるか}\\[0.4em]
-{\large 三角形分解で見る単一欠陥連結性の限界}\\[0.7em]
+{\Large\bfseries 三角形分解の単一欠陥連結性}\\[.4em]
+{\large ラテン方陣から正の二次周辺和をもつ三次元分割表の反例へ}\\[.6em]
 2026年12月
 \end{center}
 
 \begingroup\small
 \noindent\textbf{要旨}\quad
-同じ二次周辺和をもつ任意の二つの非負三次元分割表は、各セルに $-1$ まで許せば基本移動で結べる。
-負のセルが一つなら、その位置を使って欠陥を解消する候補を直接提案できる。
-負のセルを同時に一つに限るサンプラーでも、すべての表に届くだろうか。
+完全3部グラフの各辺を指定回数ずつ覆う二つの三角形分解を考える。
+途中で高々一つの三角形に係数 $-1$ を許せば、四つの三角形を別の四つに交換する操作で
+両者を結べるだろうか。
 
-ラテン方陣に関する Jacobson と Matthews の定理、Cameron による拡張、本稿の問いを、
-完全3部グラフの三角形分解を局所的に交換する問題として捉え直す。
-ラテン方陣では各辺を一度ずつ覆う。
-Cameron の結果によれば、全辺の被覆回数を共通の正整数 $\lambda$ に増やしても、負の三角形は一つで足りる。
+ラテン方陣に関する Jacobson と Matthews の定理、Cameron による拡張、三次元分割表の
+連結性問題を、この交換の枠組みで比較する。三部の大きさが等しいとき、全辺を一度ずつ
+覆う場合も、共通の正整数回ずつ覆う場合も、一つの欠陥で足りる。
+ところが、同じグラフで辺ごとに被覆回数を変えると、全辺が覆われていても連結性は失われ得る。
 
-ところが、被覆回数の一様性を外すだけで連結性は失われ得る。
-三方向の二次周辺和がすべて正の $24\times24\times36$ の反例を Lean 4 で検証し、
-等部の $72\times72\times72$ でも反例を得る。いずれの例でも、各セルを $-1$ 以上に保つどの経路にも、
-二つ以上のセルが同時に $-1$ になる時点がある。従って提案確率の工夫だけでは全表に届かない。
+主定理は三次元分割表について述べる。三方向の二次周辺和が一致し、その全成分が正である
+二つの非負整数表で、どの基本移動列も総赤字2以上を経る例を構成する。
+$24\times24\times36$ の反例を Lean 4 で検証し、さらに $72\times72\times72$ の反例を導く。
+従って、負のセルを一つに限る基本移動サンプラーでは、提案確率をどう選んでも届かない表がある。
 \par\endgroup
 
 \section{三次元分割表の単一欠陥連結性}
@@ -72,8 +72,8 @@ $I\times J\times K$ の非負整数配列 $X=(X_{ijk})$ を考える。
 
 非負の表だけを通っては届かない表があるため、途中の負の値を許し、非負表に戻ったときに
 標本を記録する方法が研究されてきた \cite[第4節]{update}。一般の線形制約では必要な緩和幅に
-一律の上限はない \cite[Theorem 4.3]{update} が、ここでは各セルの下限を $-1$ にすれば十分である
-\cite{cell}。負のセルが一つなら、そこに1を足す候補を直接提案できる（第6節）。
+一律の上限はない \cite[Theorem 4.3]{update}。本稿では各セルの下限を $-1$ とし、
+同時に負になるセルの数を考える。一つなら、そこに1を足す候補を直接提案できる（第6節）。
 
 途中の整数表 $Z$ には負の成分も許し、\textbf{総赤字}を
 $\dd(Z)=\sum_{ijk}\max(0,-Z_{ijk})$ と定める。整数性から $\dd(Z)\le1$ とは、
@@ -238,50 +238,40 @@ $K_{24,24,36}$ に正の辺多重度を指定して、同じ多重度をもつ�
 
 \newpage
 \subsection{Cameron の結果と三角形分解への帰着}
-全辺を一度ずつ覆う条件を、全辺を同じ回数ずつ覆う条件に緩めるとどうなるか。
-これに答えるのが、次のデザインに関する結果である。
-
-互いに素な $n$ 元集合 $R,C,S$ を用意し、各集合から一点ずつ取った三つ組
-$(i,j,k)\in R\times C\times S$ を\textbf{ブロック}と呼ぶ。ブロックは重複して選べる。
-正整数 $\lambda$ を固定し、異なる二集合から一点ずつ取ったどの対も、
-選んだブロックにちょうど $\lambda$ 回含まれるようにする。
-これが Cameron の扱うデザインのうち $t=2$、型 $\mathbf{k}=(1,1,1)$ の場合である。
-ここで $t=2$ は条件を課すのが点の対であること、$(1,1,1)$ は各ブロックが
-三集合から一点ずつ取ることを表す。
+互いに素な三つの $n$ 元集合から一点ずつ取った三つ組を\textbf{ブロック}と呼ぶ。
+異なる集合に属する二点の対がどれもちょうど $\lambda$ 回現れるように、重複を許して
+ブロックを選ぶ。対に条件を課し、各集合から一点ずつ取るので、Cameron の記法では
+$t=2$、型 $\mathbf{k}=(1,1,1)$ である。
 
 \medskip\noindent\textbf{Cameron の結果 \cite[第5節]{design}（証明概略）.}\enspace
-この型では任意の正整数 $\lambda$ に対して、同じ点集合と $\lambda$ をもつ
-任意の二つのデザインを次の交換の繰り返しで結べる。
-各集合から二点ずつ選び、できる八つのブロックのうち四つを一つずつ引き、
-残る四つを一つずつ足す。選んだ六点のうち異なる部に属する各対について、それを含む二つのブロックの一方を減らし他方を増やす。
-途中で負の重複度を許すブロックは同時に高々一つで、その値は $-1$ である。
+任意の正整数 $\lambda$ について、同じ点集合と $\lambda$ をもつ二つのデザインは、
+各集合から二点ずつ選び、各対の出現回数を保って四ブロックを残る四ブロックに
+交換する操作で結べる。途中で重複度 $-1$ を許すブロックは同時に高々一つである。
 
 \medskip\noindent\textbf{三角形分解への帰着.}\enspace
-三集合の点をそれぞれ $r_i,c_j,s_k$ と書き、ブロック $(r_i,c_j,s_k)$ の各出現を三角形 $r_i c_j s_k$ に替える。
-異なる部の二点が同じブロックに入るたびに、その二点を結ぶ辺が一度覆われる。
-従って対ごとの出現回数 $\lambda$ がそのまま辺多重度になる。逆に三角形の三頂点を
-部の順に読めばブロックが重複度ごと復元される。ここで $\lambda>1$ のとき、
-一つの辺 $r_i c_j$ からは第三頂点が重複込みで $\lambda$ 個得られる。
-
-このとき一つのマスに入る記号は重複込みで $\lambda$ 個であり、
-各記号は各行・各列に $\lambda$ 回ずつ現れる。$\lambda=1$ でラテン方陣に戻る。
-
-ブロックの交換が各対の出現回数を保つことは、三角形の交換が各辺の被覆回数を
-保つことに等しい。負のブロックも同じ係数の負の三角形に移る。
+ブロック $(r_i,c_j,s_k)$ を三角形 $r_i c_j s_k$ に替えると、各対が現れるたびに
+対応する辺が一度覆われる。逆に三角形の頂点を部の順に読めばブロックが重複度ごと戻る。
+各マスに記号が重複込みで $\lambda$ 個入り、各記号は各行・各列に $\lambda$ 回ずつ現れる。
+$\lambda=1$ でラテン方陣に戻る。交換は辺多重度を保ち、負のブロックは負の三角形に移る。
 
 \medskip\noindent\textbf{Cameron の結果を三角形分解で述べると.}\enspace
-任意の正整数 $\lambda$ に対し、$K_{n,n,n}$ の全辺を $\lambda$ 回ずつ覆う
-任意の二つの三角形分解は、途中で高々一つの三角形に係数 $-1$ を許す交換列で結べる。
+$K_{n,n,n}$ の全辺を共通の正整数 $\lambda$ 回ずつ覆う任意の二つの分解は、
+途中で高々一つの三角形に係数 $-1$ を許す交換列で結べる。
 
-\medskip
-Cameron は一般の型については連結性を予想として述べている。
-ここで用いたのは型 $(1,1,1)$ の証明概略である。二つの既存結果から経路の存在を導くには、
-各マルコフ連鎖の非自明な一歩が本稿の交換であることが分かれば十分である。
-すべての交換が連鎖で選ばれるとは仮定しない。
+Cameron は一般の型の連結性は予想としている。ここで使うのは型 $(1,1,1)$ の証明概略である。
+二つの既存結果とも、連鎖の非自明な一歩が本稿の交換であれば十分で、逆は仮定しない。
 
-\subsection{三つの問題の比較}
-三部の大きさをすべて $n$ に揃えると、共通のグラフ $K_{n,n,n}$ 上で、
-同じ交換と同じ欠陥の制約のもと、辺多重度の条件だけを変えて比較できる。
+\subsection{三角形分解の単一欠陥連結性と三つの問題}
+完全3部グラフ $G$ の三角形の集合を $\mathcal T$ とし、辺多重度 $\mu$ を固定する。
+次の条件を満たす整数係数の割当て $z$ を頂点とし、一回の交換で移り合う二頂点を結ぶ。
+\[
+ \sum_{T\in\mathcal T:\,e\subset T}z_T=\mu_e\quad(e\in E(G)),\qquad
+ \sum_{T\in\mathcal T}\max(0,-z_T)\le1.
+\]
+このグラフで、非負の割当てがすべて同じ連結成分に属することが単一欠陥連結性である。
+負の係数をもつすべての頂点から非負の頂点に戻れるかどうかは別の問いである。
+
+$G=K_{n,n,n}$ に揃えると、交換と欠陥の制約を固定して辺多重度の条件だけを比較できる。
 \begin{center}
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -470,6 +460,11 @@ $K_{72,72,72}$ でも、どの経路も総赤字2以上の中間表を通る。\
 正整数倍への拡張と $72^3$ への系は第4節の紙上の証明による。
 寸法の最小性や総赤字の上限2での連結性は主張しない。
 
+\medskip\noindent
+\href{https://github.com/satoof2/positive-tripartite-counterexample}{GitHub リポジトリ}\quad
+\href{https://github.com/satoof2/positive-tripartite-counterexample/blob/ff5c674e9c3f7da8120b28a291ee0e37c48a05d5/README.md\#L92-L113}{Lean の再現手順}\quad
+\href{https://github.com/satoof2/positive-tripartite-counterexample/blob/main/lean/V014SmallAudit.lean}{定理と使用公理の検査}
+
 \newpage
 \section{サンプラーの設計と単一欠陥の制約}
 \subsection*{基本移動だけを使う理由}
@@ -497,11 +492,11 @@ $\ker_{\Z} A$ を整数上生成するにもかかわらず、どの $0\le q<N$ 
 では、三方向の二次周辺和と基本移動に限ればどうか。
 Yoshida と Barnhill \cite[命題11]{yb} は $3\times4\times K$ で各セルの下限 $-1$ を扱い、
 同論文の予想14や総説 \cite[Problem 5.1]{update} はより広い寸法を問うた。
-任意の有限寸法で下限 $-1$ が十分なことは \cite{cell} で証明されている。
-これと定理1を同じ端点に適用すると、次の違いが分かる。
+ここで、各セルの下限と負のセルの数は区別する必要がある。
+定理1の二表については、各セルを $-1$ 以上に保つ経路の存在も同梱の Lean 証明
+（\code{endpoint_reachable}）で確認した。
 
-\medskip\noindent\textbf{定理1の反例では、各セルを $-1$ 以上に保つ経路が存在する。
-そのようなどの経路にも、少なくとも二つのセルが同時に $-1$ になる時点がある。}
+\medskip\noindent\textbf{定理1の二表を各セル $-1$ 以上で結ぶどの経路にも、少なくとも二つのセルが同時に $-1$ になる時点がある。}
 実際、この下限のもとで総赤字は $-1$ のセル数に等しい。
 
 \subsection*{実装上の含意}
@@ -527,12 +522,10 @@ Steiner 三つ組系を扱う。三部に分かれ、辺多重度が非一様な
 非負表の連結性を調べた。本例では正の周辺和をもっていても、すべての非負実現で
 0に固定されるセルがある（第3節）。全セルが正の実数表で実現できる場合の問いは残る。
 
-\begin{thebibliography}{7}
+\begin{thebibliography}{6}
 \bibitem{update} F. Almendra-Hernández, J. A. De Loera and S. Petrović,
 \href{https://doi.org/10.1080/01621459.2024.2310181}{Markov Bases: A 25 Year Update}.
 \textit{J. Amer. Statist. Assoc.} \textbf{119} (2024), 1667--1682.
-\bibitem{cell} \href{https://github.com/satoof2/minus-one-connectivity/blob/ace3e5df4954ca82683f9883e868ba4410cdc486/paper/main.pdf}{Connecting Three-Way Contingency Tables via Basic Moves with $-1$ Cell Relaxation}.
-公開原稿および \href{https://github.com/satoof2/minus-one-connectivity/blob/ace3e5df4954ca82683f9883e868ba4410cdc486/lean/Connectivity.lean}{Lean 証明}（\code{generate_replay}）。
 \bibitem{yb} R. Yoshida and D. Barnhill,
 \href{https://doi.org/10.1007/s42519-024-00381-8}{Connecting Tables by Allowing Negative Cell Counts}.
 \textit{J. Stat. Theory Pract.} \textbf{18} (2024), article 28.

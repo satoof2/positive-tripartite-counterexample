@@ -1,0 +1,627 @@
+% Build with Tectonic.
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{fontspec,amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Single-Defect Connectivity of Triangle Decompositions: From Latin Squares to a Counterexample for Three-Way Tables with Positive Margins},pdflang={en}}
+\setlength{\parskip}{0.18em}
+\setlength{\parindent}{1em}
+\raggedbottom
+\newcommand{\dd}{\delta}
+\newcommand{\Om}{\Omega}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\begin{document}
+\begin{center}
+{\Large\bfseries Single-Defect Connectivity of Triangle Decompositions}\\[.4em]
+{\large From Latin Squares to a Counterexample\\[.1em]for Three-Way Tables with Positive Margins}\\[.6em]
+December 2026
+\end{center}
+
+\begin{abstract}
+Two triangle decompositions of a complete tripartite graph cover each
+edge the same prescribed number of times. Can we pass from one to the
+other by exchanging four triangles for four others if at most one
+triangle at a time may have coefficient $-1$?
+
+We put the Latin square theorem of Jacobson and Matthews, Cameron's
+extension, and connectivity of three-way tables in this common framework.
+For equal part sizes, one defect suffices when every edge is covered
+once or, more generally, when all edges have the same positive
+multiplicity. On the same graph, connectivity can fail if the
+multiplicities vary, even when every edge is covered.
+
+Our main theorem concerns three-way contingency tables. We construct
+two nonnegative integer tables with identical, strictly positive
+two-way margins for which every basic-move path incurs total deficit
+at least two. We verify a $24\times24\times36$ example in Lean 4 and
+derive a $72\times72\times72$ example. A basic-move sampler allowing
+only one negative unit cannot reach every table, regardless of its
+proposal probabilities.
+\end{abstract}
+
+\section{Single-defect connectivity of three-way tables}
+\subsection{The question and the main result}
+Let $X$ be a nonnegative integer array of size $I\times J\times K$.
+Its \emph{two-way margins} are obtained by fixing two indices and
+summing over the third,
+\[
+ M_{ij}=\sum_k X_{ijk},\qquad P_{ik}=\sum_j X_{ijk},\qquad
+ Q_{jk}=\sum_i X_{ijk}.
+\]
+For conditional inference we may wish to estimate the probability of a
+statistic at least as extreme as the observed value. When enumeration
+is impractical, a Markov chain can propose local updates.
+
+Choose two distinct indices on each axis and label them locally by
+$0,1$. A \emph{basic move} changes just the resulting eight cells by
+\[
+ \Delta X_{uvw}=\varepsilon(-1)^{u+v+w},
+ \qquad u,v,w\in\{0,1\},\quad \varepsilon\in\{-1,1\}.
+\]
+Fixing any two coordinates leaves two opposite increments. Hence every
+move preserves all three margins.
+
+Some pairs of tables cannot be joined by basic moves through nonnegative
+tables alone. One approach allows negative intermediate entries and
+records samples on visits to nonnegative tables \cite[Section 4]{update}.
+For general linear constraints there is no uniform bound on the
+relaxation needed \cite[Theorem 4.3]{update}. Here we ask how many cells
+must be negative at once when the entrywise lower bound is $-1$.
+A sampler can target a single defect directly (Section~6).
+
+For a signed integer table $Z$, define its \emph{total deficit} by
+$\dd(Z)=\sum_{ijk}\max(0,-Z_{ijk})$. Thus $\dd(Z)\le1$ permits either
+a nonnegative table or exactly one entry equal to $-1$ with all others
+nonnegative.
+
+\medskip\noindent\textbf{Question.}
+Suppose every entry of $M,P,Q$ is positive. Can any two nonnegative
+integer tables with these margins be joined by a finite sequence of
+basic moves with $\dd(Z)\le1$ throughout? We call this property
+\emph{single-defect connectivity}.
+
+\begin{theorem}\label{thm:main}
+There are two nonnegative integer tables $X,Y$ of size
+$24\times24\times36$ with identical, strictly positive two-way margins
+such that every basic-move path from $X$ to $Y$ visits a table $Z$ with
+$\dd(Z)\ge2$. The common margins include entries of both 36 and 24.
+\end{theorem}
+
+\subsection{The result of Jacobson and Matthews}
+A \emph{Latin square} of order $n$ is an $n\times n$ array in which
+each of $n$ symbols occurs exactly once in each row and each column.
+How can one transform one such square into another by changing only
+two rows and two columns at a time?
+
+Choose two rows, two columns and two symbols $a,b$. On the main diagonal
+of the selected rectangle subtract $a$ and add $b$. Make the opposite
+change on the other diagonal. Applying this rule to the upper left
+rectangle gives
+\[
+\begin{array}{c|ccc}
+ &1&2&3\\\hline
+1&a&b&c\\2&b&c&a\\3&c&a&b
+\end{array}
+\quad\xrightarrow{\quad
+\begin{smallmatrix} b-a & a-b\\ a-b & b-a\end{smallmatrix}\quad}
+\quad
+\begin{array}{c|ccc}
+ &1&2&3\\\hline
+1&b&a&c\\2&a&b+c-a&a\\3&c&a&b
+\end{array}
+\]
+Here a formal sum records the counts of the symbols. Position $(2,2)$
+originally contained $c$, so subtracting $a$ produces a count of $-1$
+for $a$. Yet the second row still sums to $a+(b+c-a)+a=a+b+c$.
+The operation preserves the total count in every position and all
+symbol counts in each row and column.
+
+\medskip\noindent\textbf{Jacobson--Matthews theorem \cite{jm}
+(form used here).} Any two Latin squares on the same row, column and
+symbol sets are connected by a sequence of these operations. At any
+time at most one symbol count in one position may be negative, and its
+value must then be $-1$.
+
+\subsection{What is a triangle decomposition?}
+Take disjoint sets $R,C,S$ of sizes $I,J,K$. Join two vertices exactly
+when they belong to different sets. The resulting \emph{complete
+tripartite graph} $K_{I,J,K}$ has one triangle for each choice of
+$r_i\in R,c_j\in C,s_k\in S$.
+
+Assign a positive integer $\mu_e$ to each edge $e$. A \emph{triangle
+decomposition} is a multiset of triangles in which each edge $e$ occurs
+exactly $\mu_e$ times. Equivalently, replace $e$ by $\mu_e$ parallel
+edges, partition all edges into triangles, and forget the identities
+of parallel copies. In Figure~\ref{fig:decomp}, the top left entry $a$
+selects triangle $r_1c_1a$. The four entries together cover all twelve
+edges once.
+\begin{center}
+\refstepcounter{figure}\label{fig:decomp}
+\begin{tikzpicture}[font=\small, line join=round]
+\definecolor{sea}{RGB}{0,106,112}
+\definecolor{rust}{RGB}{164,65,24}
+\definecolor{plum}{RGB}{107,66,145}
+\definecolor{inkblue}{RGB}{31,82,153}
+\foreach \x/\y/\sym/\col in {0/1/a/inkblue,1/1/b/sea,0/0/b/rust,1/0/a/plum}{
+  \fill[\col!17] (\x,\y) rectangle ++(1,1);
+  \node[text=\col] at (\x+.5,\y+.5) {$\boldsymbol{\sym}$};
+}
+\draw (0,0) grid (2,2);
+\foreach \i in {1,2}{
+  \node at (\i-.5,2.3) {$c_{\i}$};
+  \node at (-.32,2.5-\i) {$r_{\i}$};
+}
+\draw[->,thick] (2.4,1) -- (3.45,1);
+\begin{scope}[shift={(6,-.2)},yscale=1.12]
+\coordinate (R) at (-2,0); \coordinate (C) at (2,0);
+\coordinate (B) at (0,2.95); \coordinate (A) at (0,.53);
+\coordinate (D) at (-.56,1.3); \coordinate (E) at (.56,1.3);
+\foreach \u/\v/\w/\col in {R/C/A/inkblue,R/D/B/sea,C/B/E/rust,D/E/A/plum}{
+  \draw[draw=\col,fill=\col!17,line width=.85pt] (\u)--(\v)--(\w)--cycle;
+}
+\foreach \v/\name/\pos in {R/r_1/below,C/c_1/below,B/b/above,A/a/below,D/c_2/above right,E/r_2/above left}{
+  \fill (\v) circle (1.6pt) node[\pos,inner sep=2pt] {$\name$};
+}
+\end{scope}
+\foreach \y/\txt/\col in {2.05/r_1c_1a/inkblue,1.45/r_1c_2b/sea,.85/r_2c_1b/rust,.25/r_2c_2a/plum}{
+  \draw[draw=\col,fill=\col!17] (8.6,\y) rectangle ++(.28,.28);
+  \node[right] at (9,\y+.14) {$\txt$};
+}
+\end{tikzpicture}\\[-.2em]
+{\small Figure~\thefigure. A Latin square of order two and its decomposition of $K_{2,2,2}$. Colors match entries to triangles.}
+\end{center}
+
+Choose two vertices in each part. An \emph{exchange} increases the
+counts of four of the eight triangles by one and decreases the other
+four by one, preserving every edge count. Along a path we may allow
+a single triangle to have coefficient $-1$.
+
+\newpage
+\subsection{Latin squares as triangle decompositions}
+Let $R,C,S$ index the rows, columns and symbols of a Latin square.
+Can we recover the square from the uncolored list of triangles in
+Figure~\ref{fig:decomp}? For each symbol $k$ in position $(i,j)$
+select $r_i c_j s_k$, writing $a,b$ for $s_a,s_b$ in the figure.
+The three edges of this triangle record three different conditions.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Edge & Its coverage counts\\
+\midrule
+$r_i c_j$ & All symbols in position $(i,j)$\\
+$r_i s_k$ & Occurrences of $k$ in row $i$\\
+$c_j s_k$ & Occurrences of $k$ in column $j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All three counts are one. Conversely, in a decomposition covering each
+edge once, the unique triangle on $r_i c_j$ determines the symbol at
+$(i,j)$ by its third vertex. The other two edge conditions guarantee
+that each symbol occurs once per row and column. For example, the
+triangle on $r_1c_2$ in the figure recovers $b$ in the top right corner.
+
+In the operation of Section~1.2 the two symbol layers change by
+\[
+ \Delta X_{\cdot\cdot a}=\begin{pmatrix}-1&1\\1&-1\end{pmatrix},
+ \qquad
+ \Delta X_{\cdot\cdot b}=\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\]
+Opposite increments at the same position preserve row--column edges.
+Zero row and column sums in each matrix preserve all edges incident to
+symbols. This is an exchange, and the formal entry $b+c-a$ gives just
+one negative triangle, $r_2c_2s_a$.
+
+\emph{In graph terms,} the Jacobson--Matthews theorem connects any
+two decompositions of $K_{n,n,n}$ covering every edge once by exchanges
+allowing at most one negative triangle of coefficient $-1$ at a time.
+
+\subsection{Contingency tables as triangle decompositions}
+For an arbitrary table take $X_{ijk}$ copies of $r_i c_j s_k$.
+Only the third vertex varies among triangles containing $r_i c_j$.
+Counting all three kinds of edges gives
+\[
+ \mu_{r_i c_j}=M_{ij},\qquad \mu_{r_i s_k}=P_{ik},\qquad
+ \mu_{c_j s_k}=Q_{jk}.
+\]
+Conversely, counting copies of each triangle recovers a table with the
+prescribed margins.
+
+Each basic move is an exchange. For the converse, once one triangle on
+the six selected vertices is decremented, the only other triangle on
+each of its edges must be incremented. Changing one vertex therefore
+reverses the sign. This forces exactly the alternating pattern
+$\varepsilon(-1)^{u+v+w}$ of Section~1.1. Triangle coefficients are
+cell counts, so the correspondence preserves the deficit at every step.
+
+\emph{In graph terms,} Theorem~\ref{thm:main} gives positive edge
+multiplicities on $K_{24,24,36}$ and two decompositions such that
+every exchange path between them incurs total deficit at least two
+at some step.
+
+\newpage
+\subsection{Cameron's extension and its graph interpretation}
+What if all edges are covered the same number of times, possibly more
+than once? Take three disjoint sets of size $n$. A \emph{block} chooses
+one point from each. Form a multiset of blocks in which every pair of
+points from distinct sets occurs exactly $\lambda$ times. This is the
+case $t=2$, $\mathbf{k}=(1,1,1)$ of Cameron's generalized designs.
+The parameter $t$ specifies the size of the subsets whose occurrences
+we count, and $\mathbf{k}$ specifies the block composition.
+
+\medskip\noindent\textbf{Cameron's result \cite[Section 5]{design}
+(proof sketch).} For every positive integer $\lambda$, any two such
+designs on the same point sets can be joined by the following exchanges.
+Choose two points per set, remove one copy of each of four of the eight
+possible blocks, and add one copy of each of the other four. Each pair
+from distinct sets among the six points must lose one occurrence and
+gain one. At most one block at a time may have negative multiplicity,
+which must then be $-1$.
+
+Replace each block by the triangle on its three points. Each occurrence
+of a pair contributes one copy of its edge. Conversely, reading the
+vertices in part order recovers the multiset of blocks. Each row--column
+edge now gives $\lambda$ symbols counted with repetition, and each symbol
+occurs $\lambda$ times in each row and column. Setting $\lambda=1$
+recovers Latin squares. Pair preservation is exactly edge preservation,
+and the negative block corresponds to a negative triangle.
+
+\emph{In graph terms,} Cameron's result gives single-defect connectivity
+on $K_{n,n,n}$ for every common positive edge multiplicity $\lambda$.
+Cameron states connectivity for general types as a conjecture. We use
+only the sketch for type $(1,1,1)$. For both positive results it suffices
+that each nontrivial step of the respective Markov chain is an exchange.
+We need no converse assertion about the chain's proposal rules.
+
+\subsection{Single-defect connectivity in the three settings}
+Let $\mathcal T$ be the set of triangles of a complete tripartite graph
+$G$ and fix edge multiplicities $\mu$. Form a graph whose vertices
+are the integer assignments $z$ satisfying
+\[
+ \sum_{T\in\mathcal T:\,e\subset T}z_T=\mu_e\quad(e\in E(G)),\qquad
+ \sum_{T\in\mathcal T}\max(0,-z_T)\le1.
+\]
+Join two assignments when they differ by one exchange.
+Single-defect connectivity means that all nonnegative assignments lie
+in the same connected component. Whether every signed assignment can
+reach a nonnegative one is a separate question.
+
+Taking $G=K_{n,n,n}$ fixes the underlying graph, the exchanges and the
+deficit constraint. Only the multiplicity condition varies.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Objects & Edge multiplicities & Single-defect connectivity\\
+\midrule
+Latin squares & All one & Yes (Jacobson--Matthews)\\
+Designs of type $(1,1,1)$ & All equal to $\lambda\ge1$ & Yes (Cameron)\\
+Three-way tables & All positive & Can fail ($n=72$, Corollary~1)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus positivity alone cannot replace uniformity, even when all three
+parts have the same size.
+
+\newpage
+\section{Constructing the endpoints}
+In Figure~\ref{fig:decomp} each position of a Latin square supplied a
+triangle. We now obtain triangles of a complete tripartite graph from
+the faces of a triangulated torus (Figure~\ref{fig:torus}).
+
+On $(\Z/6\Z)^2$ split each unit square along its southwest--northeast
+diagonal. With indices taken modulo six, the faces are
+\begin{align*}
+ U_{xy}&=\{(x,y),(x+1,y),(x+1,y+1)\},\\
+ L_{xy}&=\{(x,y),(x,y+1),(x+1,y+1)\}.
+\end{align*}
+Color the vertices $A,B,C$ according to $x+y\bmod 3$. Each class has
+12 vertices. Every face has all three colors and every edge meets one
+$U$ and one $L$ face.
+
+Three pairwise adjacent vertices form a face. The possible steps are
+$\pm(1,0),\pm(0,1),\pm(1,1)$. Every three-step cycle lifts to a closed
+walk in the plane since its displacement in either coordinate is at most
+three in absolute value and divisible by six. Three such steps can sum
+to zero only by taking one diagonal and canceling its components with
+one horizontal and one vertical step.
+\begin{center}
+\refstepcounter{figure}\label{fig:torus}
+\begin{tikzpicture}[scale=0.95]
+\foreach \x in {0,1,2}{\foreach \y in {0,1}{
+  \fill[blue!12] (\x,\y)--++(1,0)--++(0,1)--cycle;
+  \draw[black!70] (\x,\y) rectangle ++(1,1);
+  \draw[black!70] (\x,\y)--++(1,1);
+}}
+\node at (1.7,0.28) {$U$}; \node at (1.3,0.71) {$L$};
+\foreach \x in {0,1,2,3}{\foreach \y in {0,1,2}{\fill (\x,\y) circle (1.4pt);}}
+\end{tikzpicture}\\[-0.2em]
+{\small Figure~\thefigure. A patch of the torus. Shaded faces belong to $X$ and white faces to $Y$.}
+\end{center}
+
+Put $D=A\sqcup B$. Use separate copies of $D$ for the rows and columns.
+The third part consists of 12 original layers $k\in C$ and 24 auxiliary
+layers $s_d$ indexed by $d\in D$. The following cells of $X$ and $Y$
+have value one. All remaining cells have value zero.
+\begin{enumerate}
+\item In both tables use every diagonal cell $(u,u)$ in every layer.
+\item Write each face in color order $(a,b,k)$. In the original layers
+use the $U$ faces for $X$ and the $L$ faces for $Y$.
+\item In layer $s_d$ use every off-diagonal cell $(d,v)$ of row $d$
+in both tables.
+\end{enumerate}
+Each torus edge meets one face of each type, so rule 2 contributes the
+same margins in both tables. Diagonal cells cover all row--layer and
+column--layer edges. Every row--column pair $(u,v)$ is covered in layer
+$s_u$. Thus all margins are positive. The row--column pair $(u,u)$ is
+covered in all 36 layers, whereas the pair $(u,s_u)$ is covered in all
+24 columns. Each endpoint contains $24\cdot36+24\cdot23+36=1452$
+triangles.
+
+\newpage
+\section{How the deficit controls sums on adjacent faces}
+Write $\sim$ for torus adjacency. Define a cost on ordered pairs in $D$
+by $f(u,u)=0$ and $f(a,b)=1$ when $a\in A$, $b\in B$ and $a\sim b$.
+All remaining pairs have cost two. In an original layer $k$ set
+\[
+ p_k(a)=\mathbf1_{a\sim k},\qquad p_k(b)=1-\mathbf1_{b\sim k}
+ \qquad(a\in A,\ b\in B).
+\]
+In an auxiliary layer set $p_{s_d}(v)=-f(d,v)$. Give each cell the weight
+\[
+ w(u,v,t)=f(u,v)-p_t(u)+p_t(v).
+\]
+These weights are integers between zero and four. Their zero set is
+exactly the union of the supports of $X$ and $Y$. To see this, in an
+original layer an off-diagonal cell has weight zero precisely when
+$f(u,v)=1$ and $p_k(u)-p_k(v)=1$. The three vertices are then pairwise
+adjacent and hence form a face. Conversely every face gives such a cell.
+In layer $s_d$ the weight is $f(u,v)+f(d,u)-f(d,v)$. It vanishes for
+$u=v$ or $u=d$, and is positive for $v=d\ne u$. If all three vertices
+are distinct, the two steps $d\to u\to v$ cannot both cost one since
+all unit-cost steps go from $A$ to $B$. The first two terms therefore
+sum to at least three.
+
+Each of the three terms of $w$ depends on just two indices, so
+$\sum_q w(q)Z_q$ is determined by the margins. It vanishes at the
+endpoints and hence throughout any path. Writing
+$Z_q^\pm=\max(0,\pm Z_q)$ gives
+\[
+ \sum_{w(q)>0} Z_q^+
+ \le\sum_q w(q)Z_q^+=\sum_q w(q)Z_q^-\le4\dd(Z).
+\]
+Adding the negative mass yields
+\begin{equation}\label{eq:mass}
+ \sum_{q:w(q)>0}\abs{Z_q}\le5\dd(Z).
+\end{equation}
+
+Let $R_t(u)$ and $C_t(v)$ denote the row and column sums in layer $t$,
+and let $M(u,v)$ be the sum over layers at $(u,v)$. For each torus
+edge $e$ define a linear form by
+\[
+\begin{array}{ll}
+ e=\{a,k\}: & \ell_e=R_k(a)-C_k(a),\\
+ e=\{b,k\}: & \ell_e=C_k(b)-R_k(b),\\
+ e=\{a,b\}: & \ell_e=M(a,b)-C_{s_a}(b)+R_{s_a}(b).
+\end{array}
+\]
+Among the zero-weight cells, $\ell_e$ has coefficient one on the two
+face cells incident to $e$ and zero elsewhere. Diagonal terms cancel
+between rows and columns. In the third form the first two terms cancel
+at $(a,b,s_a)$. Since each form depends only on margins, every table
+$Z$ with these margins satisfies $\ell_e(Z)=\ell_e(X)=1$.
+
+For any positive-weight cell, the sum over all edges of the absolute
+values of its coefficients is at most two. In an original layer a cell
+$(u,v,k)$ receives at most one row term and one column term. If it also
+occurs in $M(a,b)$, then $(u,v)=(a,b)$ and $a\sim b$. Both a row and
+a column term would require $a\sim k\sim b$, making the cell a face
+of weight zero. In an auxiliary layer there is at most one correction
+of each kind. A cell in $M(a,b)$ has its row in $A$, so cannot receive
+a row correction indexed by a vertex in $B$.
+
+Write $Z_F$ for the entry corresponding to face $F$. Removing the
+two incident face terms from each $\ell_e$ leaves only positive-weight
+cells. The triangle inequality and \eqref{eq:mass} now give
+\begin{equation}\label{eq:edge}
+ \sum_e\left|\sum_{F\supset e}Z_F-1\right|\le10\dd(Z).
+\end{equation}
+
+\newpage
+\section{The boundary of the flipped faces}
+Let $\Om(Z)$ consist of the $U$ faces with $Z_F\le0$ and the $L$ faces
+with $Z_F\ge1$. A torus edge lies in $\partial\Om$ if exactly one of
+its incident faces lies in $\Om$. If only the $U$ face belongs, both
+entries are at most zero. If only the $L$ face belongs, both are at
+least one. In either case their sum differs from one by at least one.
+Thus \eqref{eq:edge} gives
+\begin{equation}\label{eq:upper}
+ \abs{\partial\Om(Z)}\le10\dd(Z).
+\end{equation}
+
+Initially $\Om$ is empty and finally it contains all 72 faces. A move
+changes at most eight entries. At the first step with $\abs{\Om}\ge32$
+we therefore have $32\le\abs{\Om}\le39$. Each side has at least 32 faces.
+
+In the dual graph the neighbors of $U_{xy}$ are $L_{xy},L_{x+1,y}$
+and $L_{x,y-1}$. Choose two of these three edge types and follow them
+alternately. Up to orientation the two-step displacements between
+$U$ faces are $(1,0),(0,1),(1,1)$. Each has order six, so each choice
+partitions the 72 faces into six cycles of length twelve. Each dual
+edge occurs in exactly two families. On the $U$ faces the three
+families are lines of constant $y,x,x-y$, respectively. On the $L$
+faces they are translates of these lines. Specifying any two of the
+three quantities determines both coordinates uniquely modulo six.
+Thus two cycles from distinct families meet in exactly one $U$ face
+and one $L$ face.
+
+Let $h_0,h_1,h_2$ count the cycles in each family meeting both sides.
+Each such mixed cycle crosses the boundary at least twice. Counting
+each edge twice gives $\abs{\partial\Om}\ge h_0+h_1+h_2$.
+If one cycle lies entirely inside and another entirely outside, they
+are disjoint and hence belong to the same family. Every cycle of the
+other two families meets both, giving twelve mixed cycles.
+
+Otherwise one side contains no entire cycle. Every cycle through a
+face of that side is mixed. Counting those faces by intersections of
+cycles from any two distinct families $i,j$ gives $32\le2h_i h_j$.
+Consequently $h_i+h_j\ge2\sqrt{h_i h_j}\ge8$. Adding the three
+inequalities gives $h_0+h_1+h_2\ge12$. In both cases, at the same step,
+\[
+ 12\le\abs{\partial\Om(Z)}\le10\dd(Z).
+\]
+Integrality forces $\dd(Z)\ge2$, proving Theorem~\ref{thm:main}.
+\hfill$\square$
+
+\newpage
+\subsection*{Equal part sizes}
+\begin{corollary}
+There are two decompositions of $K_{72,72,72}$ with the same positive
+edge multiplicities, including both 72 and 2, such that every sequence
+of exchanges between them incurs total deficit at least two.
+\end{corollary}
+\begin{proof}
+First replace $X,Y$ by $hX,hY$ for any positive integer $h$. The
+weighted sum remains zero, and the common value of $\ell_e$ becomes
+$h$. Use thresholds $Z_F\le0$ on $U$ and $Z_F\ge h$ on $L$. On a
+boundary edge the face sum is at most $h-1$ or at least $h+1$. The
+positive-weight coefficients are unchanged, so \eqref{eq:edge} holds
+with $h$ in place of one inside the absolute value. The number of flipped
+faces still goes from zero to 72. The same argument forces a deficit
+of at least two for every $h$.
+
+Now replace every cell of $X,Y$ by a constant $3\times3\times2$
+block. This gives two $72\times72\times72$ tables. Edge multiplicities
+are multiplied by two or three according to the remaining axis.
+Diagonal row--column pairs have multiplicity 72. An off-diagonal pair
+of distinct vertices of $A$ occurs on no original face and now has
+multiplicity two.
+
+Summing each block maps the endpoints to $18X,18Y$. If the two chosen
+indices on any axis project to the same original index, the increments
+cancel. Otherwise the projected move is basic. Deleting zero steps gives
+a path to which the case $h=18$ applies. Since
+$\max(0,-\sum z)\le\sum\max(0,-z)$, projection cannot increase total
+deficit. The lower bound therefore holds before projection as well.
+\end{proof}
+
+\section{Formal verification}
+The earlier period-twelve construction used two directions. Counting
+three directions gives the same boundary lower bound of twelve at
+period six. We verified the following theorems in Lean 4.19.0.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lean declaration & Statement\\
+\midrule
+\code{counterexample_at_6} & Table counterexample\\
+\code{positive_nonuniform_counterexample_small} & Graph counterexample\\
+\code{not_always_singleDefectConnected_small} & Failure of the universal claim\\
+\bottomrule
+\end{tabular}
+\end{center}
+The verification covers the $24\times24\times36$ endpoints and the
+lower bound for all paths. It checks the residual coefficients for
+108 edges across all 20,736 cells, cycle intersections and edge
+multiplicities. Section~4 gives the proofs for integer multiples and
+equal parts of size 72. We claim neither minimal dimensions nor the
+existence of a path whose maximum deficit is exactly two.
+
+\medskip\noindent
+\href{https://github.com/satoof2/positive-tripartite-counterexample}{GitHub repository}\quad
+\href{https://github.com/satoof2/positive-tripartite-counterexample/blob/ff5c674e9c3f7da8120b28a291ee0e37c48a05d5/README.md\#L92-L113}{Lean build instructions}\quad
+\href{https://github.com/satoof2/positive-tripartite-counterexample/blob/main/lean/V014SmallAudit.lean}{Theorem and axiom checks}
+
+\newpage
+\section{Implications for sampler design}
+\subsection*{Why use basic moves?}
+Vectorize a table as $x$ and let the integer matrix $A$ compute its
+margins. Given observed margins $b$, the candidate set, called the
+\emph{fiber}, is $\mathcal F_b=\{x\in\Z_{\ge0}^{IJK}:Ax=b\}$.
+If a table is unreachable from the starting state, a single chain
+started there cannot sample a distribution assigning positive mass
+to that table.
+
+A Markov basis is a finite set of moves connecting every fiber while
+maintaining nonnegativity. For three-way tables the required moves
+can become complicated as dimensions grow \cite[Section 3]{update}.
+Basic moves always update eight cells. How much must we enlarge the
+intermediate state space to retain this simplicity?
+
+\subsection*{Depth of negativity and number of negative cells}
+Almendra-Hernández, De Loera and Petrović \cite[Theorem 4.3]{update}
+show that for general constraints the required depth of negativity
+has no uniform bound, even if integer combinations of the moves
+represent every difference of solutions. For each positive integer $N$
+there are a matrix $A$ with $\|A\|_1=4$ and moves spanning
+$\ker_{\Z}A$ over the integers such that no entrywise lower bound
+$-q$ with $0\le q<N$ suffices to connect the nonnegative endpoints
+in every fiber. Both the matrix and the moves can vary with $N$.
+
+For three-way tables with fixed two-way margins, Yoshida and Barnhill
+\cite[Proposition 11]{yb} considered the lower bound $-1$ for
+$3\times4\times K$ tables. Their Conjecture~14 and Problem~5.1 of
+\cite{update} ask about larger families of dimensions. A different
+question is how many cells need to be negative at once. For the two
+tables in Theorem~\ref{thm:main}, the accompanying Lean proof
+\code{endpoint_reachable} establishes that a path keeping every entry
+at least $-1$ exists.
+
+\medskip\noindent\textbf{Every such path must have at least two
+entries equal to $-1$ at the same time.} Under this entrywise bound
+the total deficit is exactly the number of negative cells.
+
+\subsection*{Proposals that target a defect}
+Choose an unordered pair of distinct indices uniformly and independently
+on each axis, and an independent fair sign. The probability that the
+proposed move adds one to a specified negative cell is
+\[
+ \frac2I\frac2J\frac2K\frac12=\frac4{IJK}.
+\]
+For the dimensions in Theorem~\ref{thm:main}, this is $1/5184$.
+Fixing the negative cell, choosing the other three indices and setting
+the sign accordingly always proposes a repair at that cell. Other
+entries may become negative, so this calculation does not give the
+probability of returning to a nonnegative table.
+
+Positive margins alone cannot guarantee that a basic-move sampler
+restricted to a single defect can reach every table. Changing proposal
+probabilities cannot create a missing path. Even when connectivity
+holds, transitions must give the intended distribution on visits to
+nonnegative tables. Connectivity alone gives no estimate of return
+times or mixing rates.
+
+\newpage
+\subsection*{Related questions}
+Cameron's problem BCC18.9 \cite{bcc} concerns Steiner triple systems,
+which cover each edge of a complete graph on a single labeled point
+set exactly once. Our tripartite example with unequal multiplicities
+leaves that question open. Kahle, Rauh and Sullivant \cite{krs}
+studied connectivity of nonnegative tables under quadratic moves
+arising from conditional independence. Despite positive margins, some
+cells in our example vanish in every nonnegative realization by
+Section~3. Our argument leaves open the case of margins admitting
+a strictly positive real table.
+
+\begin{thebibliography}{6}
+\bibitem{update} F. Almendra-Hernández, J. A. De Loera and S. Petrović,
+\href{https://doi.org/10.1080/01621459.2024.2310181}{Markov Bases: A 25 Year Update}.
+\textit{J. Amer. Statist. Assoc.} \textbf{119} (2024), 1667--1682.
+\bibitem{yb} R. Yoshida and D. Barnhill,
+\href{https://doi.org/10.1007/s42519-024-00381-8}{Connecting Tables by Allowing Negative Cell Counts}.
+\textit{J. Stat. Theory Pract.} \textbf{18} (2024), article 28.
+
+\bibitem{jm} M. T. Jacobson and P. Matthews,
+\href{https://onlinelibrary.wiley.com/doi/abs/10.1002/\%28SICI\%291520-6610\%281996\%294\%3A6\%3C405\%3A\%3AAID-JCD3\%3E3.0.CO\%3B2-J}{Generating uniformly distributed random Latin squares}.
+\textit{J. Combin. Des.} \textbf{4} (1996), 405--437.
+\bibitem{design} P. J. Cameron, \href{https://doi.org/10.1016/j.disc.2008.07.005}{A generalisation of $t$-designs}.
+\textit{Discrete Math.} \textbf{309} (2009), 4835--4842.
+\bibitem{bcc} P. J. Cameron, \href{https://webspace.maths.qmul.ac.uk/p.j.cameron/pjcatbcc.html}{A Markov chain for Steiner triple systems}.
+Problem BCC18.9, 18th British Combinatorial Conference (2001).
+\bibitem{krs} T. Kahle, J. Rauh and S. Sullivant,
+\href{https://doi.org/10.1216/JCA-2014-6-2-173}{Positive margins and primary decomposition}.
+\textit{J. Commut. Algebra} \textbf{6} (2014), 173--208.
+\end{thebibliography}
+\end{document}
